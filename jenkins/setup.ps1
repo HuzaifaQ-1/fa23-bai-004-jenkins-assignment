@@ -65,7 +65,10 @@ while ((Get-Date) -lt $deadline) {
 if (-not $jnlp) { throw 'Jenkins did not become ready in 5 minutes. Check: docker logs fa23-bai-004-jenkins-controller' }
 
 # 3. Agent secret (the first <argument> in the agent's connection file).
-$secret = ([xml]$jnlp.Content).jnlp.'application-desc'.argument[0]
+$content = $jnlp.Content
+# Jenkins serves this file as application/x-java-jnlp-file, which PowerShell returns as bytes.
+if ($content -is [byte[]]) { $content = [Text.Encoding]::UTF8.GetString($content) }
+$secret = ([xml]$content).jnlp.'application-desc'.argument[0]
 if (-not $secret) { throw 'Could not read the Agent secret from Jenkins.' }
 $config['AGENT_SECRET'] = $secret
 Write-EnvFile $config
