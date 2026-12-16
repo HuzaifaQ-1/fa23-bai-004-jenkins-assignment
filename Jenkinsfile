@@ -26,7 +26,13 @@ pipeline {
         stage('Checkout') {
             steps {
                 // Gets the exact revision that triggered this build.
-                checkout scm
+                script {
+                    def scmVars = checkout scm
+                    // An explicit checkout does not set these automatically.
+                    env.GIT_COMMIT = scmVars.GIT_COMMIT
+                    env.GIT_BRANCH = scmVars.GIT_BRANCH
+                    env.GIT_URL = scmVars.GIT_URL
+                }
                 sh 'git log -1 --format="Commit %H by %an: %s"'
             }
         }
